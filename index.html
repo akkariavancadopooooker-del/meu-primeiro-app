@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Desafio 1 - Nome e Idade</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            max-width: 500px;
+            width: 100%;
+            text-align: center;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e1e1e1;
+            border-radius: 12px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            background: #f8f9fa;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        button {
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            color: white;
+            padding: 15px 40px;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            width: 100%;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        .resultado {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 15px;
+            border-left: 5px solid #667eea;
+            display: none;
+        }
+        
+        .resultado.show {
+            display: block;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .resultado h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .info-item {
+            background: white;
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            text-align: left;
+        }
+        
+        .info-item strong {
+            color: #667eea;
+        }
+        
+        .emoji {
+            font-size: 1.2em;
+            margin-right: 8px;
+        }
+        
+        .error {
+            color: #dc3545;
+            background: #f8d7da;
+            padding: 10px;
+            border-radius: 8px;
+            margin-top: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎯 Desafio 1</h1>
+        <p style="color: #666; margin-bottom: 30px; font-size: 1.1em;">
+            Vamos conhecer você melhor!
+        </p>
+        
+        <form id="formulario">
+            <div class="form-group">
+                <label for="nome">
+                    <span class="emoji">👤</span>Qual é o seu nome?
+                </label>
+                <input type="text" id="nome" name="nome" placeholder="Digite seu nome completo">
+            </div>
+            
+            <div class="form-group">
+                <label for="idade">
+                    <span class="emoji">🎂</span>Qual é a sua idade?
+                </label>
+                <input type="number" id="idade" name="idade" placeholder="Digite sua idade" min="0" max="120">
+            </div>
+            
+            <button type="submit">
+                ✨ Descobrir Informações
+            </button>
+            
+            <div class="error" id="erro"></div>
+        </form>
+        
+        <div class="resultado" id="resultado">
+            <h3>🎉 Suas Informações:</h3>
+            <div id="conteudo-resultado"></div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('formulario').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const nome = document.getElementById('nome').value.trim();
+            const idade = parseInt(document.getElementById('idade').value);
+            const erroDiv = document.getElementById('erro');
+            const resultadoDiv = document.getElementById('resultado');
+            const conteudoDiv = document.getElementById('conteudo-resultado');
+            
+            // Limpar mensagens anteriores
+            erroDiv.style.display = 'none';
+            resultadoDiv.classList.remove('show');
+            
+            // Validações
+            if (!nome) {
+                mostrarErro('Por favor, digite seu nome!');
+                return;
+            }
+            
+            if (isNaN(idade) || idade < 0 || idade > 120) {
+                mostrarErro('Por favor, digite uma idade válida (0-120 anos)!');
+                return;
+            }
+            
+            // Processar informações
+            const quantidadeLetras = contarLetras(nome);
+            const idadeFutura = idade + 5;
+            
+            // Exibir resultado
+            conteudoDiv.innerHTML = `
+                <div class="info-item">
+                    <span class="emoji">👋</span>
+                    <strong>Saudação:</strong> Oi ${nome}! É um prazer conhecer você!
+                </div>
+                <div class="info-item">
+                    <span class="emoji">🔤</span>
+                    <strong>Letras no seu nome:</strong> Seu nome "${nome}" possui ${quantidadeLetras} letras
+                </div>
+                <div class="info-item">
+                    <span class="emoji">📅</span>
+                    <strong>Idade em 5 anos:</strong> Daqui 5 anos você terá ${idadeFutura} anos
+                </div>
+            `;
+            
+            resultadoDiv.classList.add('show');
+        });
+        
+        function contarLetras(nome) {
+            // Remove espaços e conta apenas as letras
+            return nome.replace(/\s+/g, '').length;
+        }
+        
+        function mostrarErro(mensagem) {
+            const erroDiv = document.getElementById('erro');
+            erroDiv.textContent = mensagem;
+            erroDiv.style.display = 'block';
+        }
+        
+        // Efeito de digitação suave
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('input', function() {
+                const erroDiv = document.getElementById('erro');
+                if (erroDiv.style.display === 'block') {
+                    erroDiv.style.display = 'none';
+                }
+            });
+        });
+    </script>
+</body>
+</html>
